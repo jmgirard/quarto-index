@@ -1,14 +1,7 @@
-# Toolchain profile: quarto-extension
+# Profile
 
-<!-- From cairn's quarto-extension reference profile. The oracle doctrine is
-     universal and not a slot. cairn_validate FAILs on a missing or empty slot. -->
+## Verify
 
-The deliverable is the Quarto filter extension `_extensions/index/`. Users
-install it with `quarto add jmgirard/quarto-index`, which reads `main`, so a
-merge reaches users at once. A `v<version>` tag and a GitHub release mark the
-version for `quarto add jmgirard/quarto-index@v<version>`.
-
-## verify
 `/milestone-implement` and `/hotfix` run this on a task before they tick it:
 
     tests/run-tests.sh
@@ -46,7 +39,6 @@ The suite needs a `python3` with PyYAML (D-030). On this machine the first
 M110), and the run stops at its PyYAML check. For the run, put a `python3`
 link to `/usr/bin/python3` first on `PATH`.
 
-## consistency-gate
 Toolchain checks `/milestone-review` runs *in addition to* the universal
 cairn-file checks (`cairn_validate`, coverage completeness, `cairn_impact`):
 - Every version marker that `release-walk` names holds the same version.
@@ -57,16 +49,19 @@ cairn-file checks (`cairn_validate`, coverage completeness, `cairn_impact`):
   Where the series has an entry, such a milestone edits that entry. A
   milestone before the series' last with no user-visible change needs no entry.
 
-## test-doctrine
-Test expectations layered on the universal "What gets a test" rules in
-tracking-rules. An extension is tested by rendering, not by calling functions:
-- To test a filter change, render a fixture document that uses it and read
-  the output (a string in the output, or a snapshot of it).
-- A bug fix gets a fixture document that renders wrong before the fix.
-- The extension ships no JavaScript or CSS that browsers cache by a versioned
-  path, so no asset change raises the version.
+## Changelog
 
-## release-walk
+The repo's changelog file, read by `/hotfix`, the release-walk, and the
+consistency-gate:
+
+    CHANGELOG.md
+
+The 0.1.0 release added it. Entries are grouped under the version heading by
+what they touch (marking syntax, output, project). They name behavior rather
+than milestones, per the DESIGN commitment to "changelog discipline".
+
+## Release
+
 The release procedure `/cairn-release` follows. The one version marker is
 `version:` in `_extensions/index/_extension.yml`, and it rises at release, not
 at merge. Before step 1 of `/cairn-release`, run `git fetch --tags <base>`.
@@ -98,22 +93,3 @@ whether a `v<version>` tag exists.
   version. Where `gh` is available, the handoff gives a `gh release create`
   command with these notes. cairn never runs it (the universal step 4). No
   registry step applies: the tag is the release.
-
-## init-detection
-`cairn-init` picks this profile from `_extensions/*/_extension.yml` or `.yaml`
-with no language, plugin, or `Dockerfile` marker. This repo adopted cairn on
-the generic profile and moved to this one after the 0.5.0 release.
-
-## greenfield-openers
-None apply, because this repo is past greenfield. The reference openers are
-settled above: the extension is a filter, and its version rises at release.
-
-## changelog
-The repo's changelog file, read by `/hotfix`, the release-walk, and the
-consistency-gate:
-
-    CHANGELOG.md
-
-The 0.1.0 release added it. Entries are grouped under the version heading by
-what they touch (marking syntax, output, project). They name behavior rather
-than milestones, per the DESIGN commitment to "changelog discipline".
